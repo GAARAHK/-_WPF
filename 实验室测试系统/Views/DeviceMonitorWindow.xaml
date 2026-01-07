@@ -1,0 +1,207 @@
+<ui:FluentWindow x:Class="LabTestSystem.Views.DeviceMonitorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        xmlns:viewModels="clr-namespace:LabTestSystem.ViewModels"
+        mc:Ignorable="d"
+        Title="{Binding Title}" Height="800" Width="1200"
+        WindowStartupLocation="CenterOwner"
+        ExtendsContentIntoTitleBar="True"
+        WindowBackdropType="Mica"
+        WindowCornerPreference="Round">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Title="{Binding Title}" Grid.Row="0"/>
+
+        <ItemsControl Grid.Row="1" ItemsSource="{Binding Motors}" Margin="10">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Rows="2" Columns="2"/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Margin="10" Padding="15" 
+                            Background="{DynamicResource SubtleFillColorSecondaryBrush}"
+                            BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Header -->
+                            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,15">
+                                <ui:SymbolIcon Symbol="DeveloperBoard24" FontSize="24" Margin="0,0,10,0"/>
+                                <TextBlock FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center">
+                                    <Run Text="Motor #"/>
+                                  <Run Text="{Binding MotorId, Mode=OneWay}"/>
+                                </TextBlock>
+                                <ui:Badge Appearance="Success" Margin="10,0,0,0" 
+                                          Visibility="{Binding IsEnabled, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <TextBlock Text="Running"/>
+                                </ui:Badge>
+                            </StackPanel>
+
+                            <!-- Status Grid -->
+                            <Grid Grid.Row="1" Margin="0,0,0,20">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- Voltage -->
+                                <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,0,10">
+                                    <TextBlock Text="Voltage (mV)" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                                    <TextBlock Text="{Binding Voltage}" FontSize="20" FontWeight="SemiBold"/>
+                                </StackPanel>
+
+                                <!-- Current -->
+                                <StackPanel Grid.Row="0" Grid.Column="1" Margin="0,0,0,10">
+                                    <TextBlock Text="Current (mA)" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                                    <TextBlock Text="{Binding Current}" FontSize="20" FontWeight="SemiBold"/>
+                                </StackPanel>
+
+                                <!-- Direction -->
+                                <StackPanel Grid.Row="0" Grid.Column="2" Margin="0,0,0,10">
+                                    <TextBlock Text="Direction" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                                    <TextBlock Text="{Binding DirectionText}" FontSize="20" FontWeight="SemiBold"/>
+                                </StackPanel>
+
+                                <!-- Speed -->
+                                <StackPanel Grid.Row="1" Grid.Column="0">
+                                    <TextBlock Text="Speed" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                                    <TextBlock Text="{Binding Speed}" FontSize="20" FontWeight="SemiBold"/>
+                                </StackPanel>
+
+                                <!-- Temperature -->
+                                <StackPanel Grid.Row="1" Grid.Column="1">
+                                    <TextBlock Text="Temp (C)" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                                    <TextBlock Text="{Binding Temperature}" FontSize="20" FontWeight="SemiBold"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <Border Grid.Row="2" Height="1" Background="{DynamicResource ControlStrokeColorDefaultBrush}" Margin="0,0,0,15"/>
+
+                            <!-- Controls -->
+                            <StackPanel Grid.Row="3">
+                                <TextBlock Text="Controls" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                                
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    
+                                    <StackPanel Grid.Column="0" Margin="0,0,5,0">
+                                        <TextBlock Text="PWM (0-10000)" Margin="0,0,0,5"/>
+                                        <ui:NumberBox Value="{Binding TargetPWM, Mode=TwoWay}"/>
+                                    </StackPanel>
+                                    
+                                    <StackPanel Grid.Column="1" Margin="5,0,5,0">
+                                        <TextBlock Text="Time (us, 0=Inf)" Margin="0,0,0,5"/>
+                                        <ui:NumberBox Value="{Binding TargetDuration, Mode=TwoWay}"/>
+                                    </StackPanel>
+                                    
+                                    <ComboBox Grid.Column="2" SelectedIndex="{Binding TargetDirectionIndex, Mode=TwoWay}" 
+                                              VerticalAlignment="Bottom" Margin="5,0,0,0">
+                                        <ComboBoxItem Content="CW"/>
+                                        <ComboBoxItem Content="CCW"/>
+                                    </ComboBox>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,15">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ui:Button Grid.Column="0" Content="Run" Icon="{ui:SymbolIcon Play24}" 
+                                               Appearance="Success" Command="{Binding RunCommand}" 
+                                               HorizontalAlignment="Stretch" Margin="0,0,5,0"/>
+                                    <ui:Button Grid.Column="1" Content="Stop" Icon="{ui:SymbolIcon Stop24}" 
+                                               Appearance="Danger" Command="{Binding StopCommand}" 
+                                               HorizontalAlignment="Stretch" Margin="5,0,0,0"/>
+                                </Grid>
+
+                                <TextBlock Text="Status Upload" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    
+                                    <ui:NumberBox Grid.Column="0" PlaceholderText="Interval(ms)" 
+                                                 Value="{Binding UploadInterval, Mode=TwoWay}" 
+                                                 Margin="0,0,10,0"/>
+                                    
+                                    <ui:Button Grid.Column="1" Icon="{ui:SymbolIcon ArrowSync24}" 
+                                               ToolTip="Start Upload" Command="{Binding StartUploadCommand}" 
+                                               Margin="0,0,5,0"/>
+                                    
+                                    <ui:Button Grid.Column="2" Icon="{ui:SymbolIcon Stop24}" 
+                                               ToolTip="Stop Upload" Command="{Binding StopUploadCommand}" 
+                                               Margin="0,0,5,0"/>
+                                    
+                                    <ui:Button Grid.Column="3" Icon="{ui:SymbolIcon Search24}" 
+                                               ToolTip="Query Once" Command="{Binding QueryStatusCommand}"/>
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- Work Condition Control Panel -->
+        <Border Grid.Row="2" Margin="10,0,10,10" Padding="15" 
+                Background="{DynamicResource SubtleFillColorSecondaryBrush}"
+                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                
+                <TextBlock Text="Work Condition Control" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,20,0"/>
+                
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="0,0,10,0">
+                    <TextBlock Text="Preset:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <ComboBox ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset}" DisplayMemberPath="Name" Width="200"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="0,0,10,0">
+                    <TextBlock Text="Target:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <ComboBox ItemsSource="{Binding TargetOptions}" SelectedItem="{Binding SelectedTarget}" Width="150"/>
+                </StackPanel>
+
+                <ui:Button Grid.Column="4" Content="Send Command" Icon="{ui:SymbolIcon Send24}" 
+                           Appearance="Primary" Command="{Binding SendWorkConditionCommand}"/>
+            </Grid>
+        </Border>
+    </Grid>
+</ui:FluentWindow>
